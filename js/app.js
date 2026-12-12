@@ -228,12 +228,23 @@ function toast(msg, type = 'ok') {
   $('#toasts').appendChild(t);
   setTimeout(() => t.remove(), type === 'err' ? 4200 : 2800);
 }
-function imprimir(html) {
+// modo: 'cupom' (impressora térmica) ou 'a4' (folha / PDF). titulo vira o nome do PDF.
+async function imprimir(html, modo = 'cupom', titulo = '') {
   const pa = $('#printArea');
   pa.innerHTML = html;
+  pa.className = modo;
+  // Espera as imagens (logo) carregarem para não sair em branco no PDF.
+  await Promise.all([...pa.querySelectorAll('img')].map(img =>
+    img.complete ? 0 : new Promise(r => { img.onload = img.onerror = r; })));
+  const tituloAntes = document.title;
+  if (titulo) document.title = titulo;
   document.body.classList.add('printing');
   window.print();
-  setTimeout(() => { document.body.classList.remove('printing'); pa.innerHTML = ''; }, 400);
+  setTimeout(() => {
+    document.body.classList.remove('printing');
+    pa.innerHTML = ''; pa.className = '';
+    document.title = tituloAntes;
+  }, 500);
 }
 
 /* =====================================================================
@@ -688,6 +699,7 @@ function renderProdutos() {
     <div class="toolbar">
       <input class="input search" placeholder="Buscar produto" data-in="prodBusca" value="${esc(ui.prodBusca)}">
       <select class="input" data-ch="prodCat"><option>Todos</option>${CATS.map(c => `<option ${ui.prodCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <button class="btn" data-act="listaPrecos">${svg('printer')} Lista de preços (PDF)</button>
       <button class="btn accent" data-act="novoProduto">+ Novo produto</button>
     </div>
     <div class="card" style="margin-bottom:16px"><div class="table-wrap"><table>
@@ -739,6 +751,78 @@ function formAjuste(p) {
     </div>
     <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Cancelar</button><button class="btn primary">Salvar ajuste</button></div>
   </form>`);
+}
+
+/* =====================================================================
+   LISTA DE PREÇOS (PDF / WhatsApp)
+   ===================================================================== */
+const lp = { fora: new Set(), nota: '' }; // categorias desmarcadas e observação extra
+function lpProdutos() {
+  return CATS.filter(c => !lp.fora.has(c))
+    .map(c => [c, db.produtos.filter(p => p.ativo && p.categoria === c).sort((a, z) => a.nome.localeCompare(z.nome))])
+    .filter(([, l]) => l.length);
+}
+function listaPrecosHTML() {
+  const c = db.config;
+  const grupos = lpProdutos();
+  const taxa = num(c.taxaEntrega);
+  return `<div class="lista-precos">
+    <div class="lp-head">
+      <img src="img/logo.jpg" alt="">
+      <div class="lp-titulo">
+        <span class="lp-badge">TABELA DE PREÇOS</span>
+        <h1>${esc(c.loja)}</h1>
+        <div class="lp-sub">Água mineral e bebidas em geral · ${esc(c.endereco || c.cidade)}</div>
+      </div>
+      <div class="lp-data">Válida a partir de<br><b>${fmtD(new Date())}</b></div>
+    </div>
+    <div class="lp-cols">
+      ${grupos.map(([cat, l]) => `<div class="lp-cat">
+        <h3>${esc(cat)}</h3>
+        ${l.map(p => `<div class="lp-item"><span class="n">${esc(p.nome)}${p.retornavel ? '<small> · na troca do vasilhame</small>' : ''}</span><span class="p">${money(p.preco)}</span></div>`).join('')}
+      </div>`).join('') || '<p>Nenhum produto selecionado.</p>'}
+    </div>
+    ${lp.nota.trim() ? `<div class="lp-nota">${esc(lp.nota.trim())}</div>` : ''}
+    <div class="lp-foot">
+      <div>
+        <b>🚚 Fazemos entregas</b> em ${esc(c.cidade || 'toda a região')} e região${taxa > 0 ? ` · taxa de entrega ${money(taxa)}` : ''}.<br>
+        <small>Preços sujeitos a alteração sem aviso prévio.</small>
+      </div>
+      ${c.telefone ? `<div class="lp-zap">Peça pelo WhatsApp<br><b>${esc(c.telefone)}</b></div>` : ''}
+    </div>
+  </div>`;
+}
+function listaPrecosTexto() {
+  const c = db.config;
+  const L = [`💧 *${c.loja}* - Tabela de preços (${fmtD(new Date())})`];
+  for (const [cat, l] of lpProdutos()) {
+    L.push('', `*${cat.toUpperCase()}*`);
+    l.forEach(p => L.push(`• ${p.nome}: ${money(p.preco)}`));
+  }
+  if (lp.nota.trim()) L.push('', lp.nota.trim());
+  L.push('', `🚚 Fazemos entregas em ${c.cidade || 'toda a região'} e região!`);
+  if (c.telefone) L.push(`📲 Pedidos: ${c.telefone}`);
+  return L.join('\n');
+}
+function abrirListaPrecos() {
+  const cats = CATS.filter(c => db.produtos.some(p => p.ativo && p.categoria === c));
+  modal('Lista de preços', `
+    <label class="lbl">Categorias</label>
+    <div class="chips">${cats.map(c => `<label class="chip ${lp.fora.has(c) ? '' : 'on'}"><input type="checkbox" hidden data-ch="lpCat" data-cat="${esc(c)}" ${lp.fora.has(c) ? '' : 'checked'}>${esc(c)}</label>`).join('')}</div>
+    <label class="lbl">Observação (opcional)</label>
+    <input class="input" data-in="lpNota" value="${esc(lp.nota)}" placeholder="Ex.: Promoção: na compra de 3 galões, ganhe 1 refrigerante 2L">
+    ${db.config.telefone ? '' : '<p class="hint">Dica: cadastre o telefone da loja em Configurações para ele aparecer na lista.</p>'}
+    <label class="lbl">Prévia</label>
+    <div class="lp-preview" id="lpPreview">${listaPrecosHTML()}</div>
+    <div class="form-actions">
+      <a class="btn" id="lpWhats" href="https://wa.me/?text=${encodeURIComponent(listaPrecosTexto())}" target="_blank" rel="noopener">${svg('msg')} Enviar no WhatsApp</a>
+      <button class="btn primary" data-act="lpPdf">${svg('printer')} Baixar PDF / Imprimir</button>
+    </div>
+    <p class="hint">Para salvar em PDF: na janela de impressão, escolha <b>"Salvar como PDF"</b> como impressora.</p>`, true);
+}
+function atualizarListaPrecos() {
+  const pv = $('#lpPreview'); if (pv) pv.innerHTML = listaPrecosHTML();
+  const w = $('#lpWhats'); if (w) w.href = 'https://wa.me/?text=' + encodeURIComponent(listaPrecosTexto());
 }
 
 /* =====================================================================
@@ -1076,6 +1160,8 @@ const ACTIONS = {
   novaEntrega: () => { ui.draft.tipo = 'entrega'; go('pdv'); },
   // Produtos
   novoProduto: () => formProduto(null),
+  listaPrecos: abrirListaPrecos,
+  lpPdf: () => imprimir(listaPrecosHTML(), 'a4', `Tabela de preços - ${db.config.loja} - ${fmtD(new Date()).replace(/\//g, '-')}`),
   editProduto: d => formProduto(prod(d.id)),
   entrada: d => formEntrada(prod(d.id)),
   ajuste: d => formAjuste(prod(d.id)),
@@ -1104,6 +1190,7 @@ const INPUTS = {
   vfBusca: el => { ui.vf.busca = el.value; $('#vendasBox').innerHTML = vendasBodyHTML(); },
   prodBusca: el => { ui.prodBusca = el.value; $('#prodBody').innerHTML = prodBodyHTML(); },
   cliBusca: el => { ui.cliBusca = el.value; $('#cliBody').innerHTML = cliBodyHTML(); },
+  lpNota: el => { lp.nota = el.value; atualizarListaPrecos(); },
 };
 
 const CHANGES = {
@@ -1123,6 +1210,11 @@ const CHANGES = {
   vf: el => { ui.vf[el.dataset.k] = el.value; garantirHistorico(ui.vf.de); $('#vendasBox').innerHTML = vendasBodyHTML(); },
   entEntregador: el => { const e = db.entregas.find(x => x.id === el.dataset.id); if (e) { e.entregador = el.value; save(); toast(`Entregador: ${el.value}`); } },
   prodCat: el => { ui.prodCat = el.value; $('#prodBody').innerHTML = prodBodyHTML(); },
+  lpCat: el => {
+    if (el.checked) lp.fora.delete(el.dataset.cat); else lp.fora.add(el.dataset.cat);
+    el.parentElement.classList.toggle('on', el.checked);
+    atualizarListaPrecos();
+  },
   fin: el => { ui.fin[el.dataset.k] = el.value; render(); },
   importar: el => { if (el.files[0]) importar(el.files[0]); el.value = ''; },
 };

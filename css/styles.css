@@ -311,3 +311,38 @@ tr.cancel td.act,tr.cancel td .tag{text-decoration:none}
 :where(.content, .modal) svg{width:18px;height:18px;flex-shrink:0;vertical-align:-3px}
 .card h3 svg{color:var(--blue-600)}
 .empty > svg{width:34px;height:34px;color:var(--orange)}
+
+/* ===== Lista de preços ===== */
+.lista-precos{font-family:"Segoe UI",Arial,sans-serif;color:#0f1f3d;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lp-head{display:flex;align-items:center;gap:18px;border-bottom:4px solid #1565d8;padding-bottom:12px;margin-bottom:16px}
+.lp-head img{width:96px;height:96px;object-fit:contain;flex-shrink:0}
+.lp-titulo{flex:1;min-width:0}
+.lp-titulo h1{margin:4px 0 2px;font-size:26px;line-height:1.1;color:#0a3584}
+.lp-badge{display:inline-block;background:#e2231a;color:#fff;font-size:11px;font-weight:800;letter-spacing:1.2px;border-radius:5px;padding:3px 9px}
+.lp-sub{color:#5b6b86;font-size:13px}
+.lp-data{text-align:right;font-size:12px;color:#5b6b86;white-space:nowrap}
+.lp-data b{font-size:15px;color:#0a3584}
+.lp-cols{columns:2;column-gap:30px}
+.lp-cat{break-inside:avoid;page-break-inside:avoid;margin-bottom:16px}
+.lp-cat h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#fff;background:#1565d8;border-radius:6px;padding:5px 10px}
+.lp-item{display:flex;align-items:baseline;gap:8px;padding:6px 4px;border-bottom:1px dotted #c3d0e3;font-size:13.5px}
+.lp-item .n{flex:1;min-width:0}
+.lp-item small{color:#5b6b86;font-size:11px}
+.lp-item .p{font-weight:800;color:#0a3584;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lp-nota{margin-top:6px;padding:10px 14px;border:2px dashed #e8b800;border-radius:10px;background:#fffbea;font-weight:700;text-align:center}
+.lp-foot{margin-top:14px;padding:12px 16px;background:#0a3584;color:#fff;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px}
+.lp-foot small{opacity:.75}
+.lp-zap{text-align:right;white-space:nowrap}
+.lp-zap b{font-size:18px;color:#ffd21f}
+.lp-preview{border:1px solid var(--line);border-radius:12px;padding:18px;max-height:52vh;overflow:auto;background:#fff;box-shadow:inset 0 0 0 4px var(--blue-50)}
+label.chip input{display:none}
+@media (max-width:640px){
+  .lp-preview .lp-cols{columns:1}
+  .lp-preview .lp-head{flex-wrap:wrap}
+  .lp-preview .lp-head img{width:64px;height:64px}
+  .lp-preview .lp-data{text-align:left}
+}
+@media print{
+  body.printing #printArea.a4 .lista-precos{padding:6mm 8mm;font-size:13px}
+  body.printing #printArea.a4 .lp-cols{columns:2}
+}
