@@ -1,0 +1,22 @@
+# Publicação no Netlify: o site é a própria pasta (sem build).
+[build]
+  publish = "."
+
+# Arquivos do repositório que não devem ficar públicos no site.
+[[redirects]]
+  from = "/firestore.rules"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true

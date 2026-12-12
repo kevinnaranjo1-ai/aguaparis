@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore — Água Paris e Cia
+// Cole este conteúdo em: Console Firebase > Firestore Database > Regras > Publicar
+// Só os e-mails da lista abaixo podem ler e gravar dados.
+// Escreva os e-mails em letras minúsculas, exatamente como cadastrados em Authentication.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'kevinnaranjo1@gmail.com'
+          // , 'rosmerynaranjo3@gmail.com'
+          // , 'kevinjoseng1@gmail.com'
+        ];
+    }
+
+    match /{document=**} {
+      allow read, write: if autorizado();
+    }
+  }
+}
