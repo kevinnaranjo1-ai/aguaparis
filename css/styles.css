@@ -289,3 +289,18 @@ tr.cancel td.act,tr.cancel td .tag{text-decoration:none}
   .brand-logo{width:44px;height:44px;border-radius:10px;padding:2px}
   .brand-tag{display:none}
 }
+
+/* ===== Status/Sair no celular ===== */
+.sync-mini{display:none}
+@media (max-width:900px){
+  .sync-mini.on,.sync-mini.off,.sync-mini.sync{display:flex;align-items:center;gap:8px}
+  .sync-mini i{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+  .sync-mini.off i{background:var(--yellow-d);box-shadow:0 0 0 3px rgba(232,184,0,.25)}
+  .sync-mini.sync i{background:var(--blue-600);animation:pulse 1s infinite}
+  .sync-mini button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-weight:700;font-size:13px;color:var(--red);cursor:pointer}
+  .topbar{padding:10px 14px}
+  .topbar h1{font-size:17px}
+  .topbar-right{gap:8px}
+  .topbar .btn.accent kbd{display:none}
+  .topbar .btn.accent{padding:7px 11px}
+}

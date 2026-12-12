@@ -258,6 +258,12 @@ const Nuvem = {
       : this.pendentes > 0 ? ['sync', 'Sincronizando...'] : ['on', 'Nuvem sincronizada'];
     el.className = 'sync-status ' + cls;
     el.innerHTML = `<i></i>${txt}${this.usuario ? `<small>${esc(this.usuario.email)}</small><button data-act="sair">Sair</button>` : ''}`;
+    // Versão compacta para celular (barra superior)
+    const mini = document.getElementById('syncMini');
+    if (mini) {
+      mini.className = 'sync-mini ' + (this.usuario ? cls : '');
+      mini.innerHTML = this.usuario ? `<i title="${esc(txt)}"></i><button data-act="sair" title="${esc(this.usuario.email)}">Sair</button>` : '';
+    }
   },
   erro(e) {
     console.error(e);
