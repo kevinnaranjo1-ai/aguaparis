@@ -8,6 +8,5 @@ desktop.ini
 backup-agua-paris-*.json
 
 # Ferramentas
-.netlify/
 .vscode/
 node_modules/
