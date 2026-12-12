@@ -304,3 +304,10 @@ tr.cancel td.act,tr.cancel td .tag{text-decoration:none}
   .topbar .btn.accent kbd{display:none}
   .topbar .btn.accent{padding:7px 11px}
 }
+
+/* ===== Tamanho padrão dos ícones =====
+   Ícones sem tamanho próprio (títulos dos cards, avisos) ficam pequenos.
+   :where() mantém especificidade baixa: regras específicas continuam valendo. */
+:where(.content, .modal) svg{width:18px;height:18px;flex-shrink:0;vertical-align:-3px}
+.card h3 svg{color:var(--blue-600)}
+.empty > svg{width:34px;height:34px;color:var(--orange)}
