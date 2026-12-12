@@ -11,9 +11,10 @@ service cloud.firestore {
     function autorizado() {
       return request.auth != null
         && request.auth.token.email in [
-          'kevinnaranjo1@gmail.com'
-          // , 'rosmerynaranjo3@gmail.com'
-          // , 'kevinjoseng1@gmail.com'
+          'kevinnaranjo1@gmail.com',
+          'rosmerynaranjo3@gmail.com',
+          'kevinjoseng1@gmail.com'
+          // Para adicionar alguém: vírgula no fim da linha anterior + 'email@gmail.com'
         ];
     }
 
