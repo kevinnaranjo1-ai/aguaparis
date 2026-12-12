@@ -22,12 +22,12 @@ financeiro e cupom não fiscal.
 | `js/nuvem.js` | Login e sincronização com o Firestore |
 | `js/firebase-config.js` | Configuração do projeto Firebase |
 | `firestore.rules` | Regras de segurança: cole no Console Firebase > Firestore > Regras |
-| `netlify.toml` | Publicação no Netlify (bloqueia arquivos internos no site) |
+| `netlify.toml` / `_redirects` | Publicação no Netlify / Cloudflare Pages (bloqueiam arquivos internos no site) |
 | `img/` | Logo e ícone |
 
 ## Publicação
 
-O Netlify publica automaticamente a cada `git push` na branch `main`.
+Cloudflare Pages (ou Netlify) publica automaticamente a cada `git push` na branch `main`. Sem comando de build; diretório de saída: raiz do repositório.
 
 ## Novo funcionário
 

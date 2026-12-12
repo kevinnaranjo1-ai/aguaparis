@@ -1,0 +1,4 @@
+# Cloudflare Pages: arquivos internos do repositório não ficam acessíveis no site
+/firestore.rules  /  301
+/netlify.toml  /  301
+/README.md  /  301
