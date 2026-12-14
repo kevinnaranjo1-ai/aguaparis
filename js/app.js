@@ -549,22 +549,45 @@ function mostrarCupom(id) {
     </div>`);
 }
 
+function desfazerVenda(v, motivo) {
+  for (const i of v.itens) { const p = prod(i.produtoId); if (p) { p.estoque += i.qtd; mov(p, 'cancelamento', i.qtd, `${motivo} venda #${v.numero}`); } }
+  const cli = cliente(v.clienteId);
+  if (cli) {
+    if (v.pagamento === 'Fiado') cli.saldoFiado = r2(Math.max(0, cli.saldoFiado - v.total));
+    cli.galoes = Math.max(0, cli.galoes - (v.comodato || 0));
+  }
+}
 function cancelarVenda(id) {
   const v = db.vendas.find(x => x.id === id);
   if (!v || v.status === 'cancelada') return;
   if (!confirm(`Cancelar a venda #${v.numero} (${money(v.total)})?\nO estoque volta e o fiado/comodato do cliente é desfeito.`)) return;
   v.status = 'cancelada';
   v.canceladaEm = new Date().toISOString();
-  for (const i of v.itens) { const p = prod(i.produtoId); if (p) { p.estoque += i.qtd; mov(p, 'cancelamento', i.qtd, `Cancelamento venda #${v.numero}`); } }
-  const cli = cliente(v.clienteId);
-  if (cli) {
-    if (v.pagamento === 'Fiado') cli.saldoFiado = r2(Math.max(0, cli.saldoFiado - v.total));
-    cli.galoes = Math.max(0, cli.galoes - (v.comodato || 0));
-  }
+  desfazerVenda(v, 'Cancelamento');
   const e = db.entregas.find(x => x.id === v.entregaId);
   if (e) { e.status = 'cancelada'; e.atualizadoEm = v.canceladaEm; }
   save(); closeModal(); render();
   toast(`Venda #${v.numero} cancelada.`, 'warn');
+}
+function excluirVenda(id) {
+  const v = db.vendas.find(x => x.id === id); if (!v) return;
+  const ativa = v.status !== 'cancelada';
+  if (!confirm(`EXCLUIR a venda #${v.numero} (${money(v.total)})?\n` +
+    (ativa ? 'O estoque volta e o fiado/comodato do cliente é desfeito.\n' : '') +
+    'Ela some do histórico e do financeiro. Não dá para desfazer.')) return;
+  if (ativa) desfazerVenda(v, 'Exclusão');
+  db.entregas = db.entregas.filter(e => e.id !== v.entregaId && e.vendaId !== v.id);
+  db.vendas = db.vendas.filter(x => x.id !== v.id);
+  save(); closeModal(); render();
+  toast(`Venda #${v.numero} excluída.`, 'warn');
+}
+function excluirProduto(id) {
+  const p = prod(id); if (!p) return;
+  if (!confirm(`EXCLUIR o produto "${p.nome}"?\nAs vendas antigas continuam no histórico. Não dá para desfazer.\n\nDica: para só esconder da tela de venda, desmarque "Ativo" em Editar.`)) return;
+  db.produtos = db.produtos.filter(x => x.id !== id);
+  ui.cart = ui.cart.filter(l => l.produtoId !== id);
+  save(); closeModal(); render();
+  toast(`Produto "${p.nome}" excluído.`, 'warn');
 }
 
 /* =====================================================================
@@ -591,7 +614,8 @@ function vendasBodyHTML() {
     <td class="num"><b>${money(v.total)}</b></td>
     <td class="act">${v.status === 'cancelada' ? '<span class="tag err">Cancelada</span> ' : ''}
       <button class="btn sm" data-act="verVenda" data-id="${v.id}">Cupom</button>
-      ${v.status !== 'cancelada' ? `<button class="btn sm danger" data-act="cancelarVenda" data-id="${v.id}">Cancelar</button>` : ''}</td>
+      ${v.status !== 'cancelada' ? `<button class="btn sm danger" data-act="cancelarVenda" data-id="${v.id}">Cancelar</button>` : ''}
+      <button class="btn sm danger" data-act="excluirVenda" data-id="${v.id}" title="Excluir venda">Excluir</button></td>
   </tr>`).join('');
   return `<div class="card-head"><h3>${ok.length} venda(s) · ${money(sum(ok, v => v.total))}</h3></div>
     <div class="table-wrap"><table><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Tipo</th><th>Pagamento</th><th class="num">Total</th><th></th></tr></thead>
@@ -683,7 +707,8 @@ function prodBodyHTML() {
       <td class="num"><span class="tag ${st}">${p.estoque}</span></td><td class="num">${p.minimo}</td>
       <td class="act"><button class="btn sm primary" data-act="entrada" data-id="${p.id}">+ Entrada</button>
         <button class="btn sm" data-act="ajuste" data-id="${p.id}">Ajustar</button>
-        <button class="btn sm" data-act="editProduto" data-id="${p.id}">Editar</button></td></tr>`;
+        <button class="btn sm" data-act="editProduto" data-id="${p.id}">Editar</button>
+        <button class="btn sm danger" data-act="excluirProduto" data-id="${p.id}">Excluir</button></td></tr>`;
   }).join('') || '<tr><td colspan="8" class="empty">Nenhum produto encontrado.</td></tr>';
 }
 function renderProdutos() {
@@ -1153,6 +1178,8 @@ const ACTIONS = {
   verVenda: d => mostrarCupom(d.id),
   imprimirVenda: d => { const v = db.vendas.find(x => x.id === d.id); if (v) imprimir(cupomHTML(v)); },
   cancelarVenda: d => cancelarVenda(d.id),
+  excluirVenda: d => excluirVenda(d.id),
+  excluirProduto: d => excluirProduto(d.id),
   vfHoje: () => { ui.vf.de = ui.vf.ate = dayKey(new Date()); render(); },
   // Entregas
   entTab: d => { ui.entTab = d.v; render(); },
