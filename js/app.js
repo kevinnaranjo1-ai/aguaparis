@@ -60,11 +60,11 @@ const ICON = {
   msg: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
 };
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
-const catIcon = c => ({ 'Água': 'drop', 'Energético': 'zap', 'Acessório': 'box' }[c] || 'bottle');
+const catIcon = c => ({ 'Água': 'drop', 'Energético': 'zap', 'Acessório': 'box', 'Elétricos': 'zap', 'Bombons': 'box' }[c] || 'bottle');
 
 /* ---------- Constantes ---------- */
 const KEY = 'aguaParisECia.db.v1';
-const CATS = ['Água', 'Refrigerante', 'Energético', 'Isotônico', 'Acessório', 'Outros'];
+const CATS = ['Água', 'Refrigerante', 'Energético', 'Isotônico', 'Acessório', 'Elétricos', 'Bombons', 'Outros'];
 const PAGTOS = ['Dinheiro', 'PIX', 'Cartão de débito', 'Cartão de crédito', 'Fiado'];
 const CAT_DESP = ['Compra de mercadoria', 'Combustível', 'Aluguel', 'Energia / Água / Internet', 'Salários', 'Manutenção', 'Impostos e taxas', 'Outros'];
 const TIPOS_CLI = ['Residencial', 'Empresa', 'Comércio'];
