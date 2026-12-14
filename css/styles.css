@@ -346,3 +346,20 @@ label.chip input{display:none}
   body.printing #printArea.a4 .lista-precos{padding:6mm 8mm;font-size:13px}
   body.printing #printArea.a4 .lp-cols{columns:2}
 }
+
+/* Relatório de estoque (PDF) */
+.es-tab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.es-tab th{background:#0a3584;color:#fff;text-align:left;padding:6px 6px;font-size:11px}
+.es-tab td{padding:5px 6px;border-bottom:1px solid #dbe4f0}
+.es-tab .num{text-align:right;white-space:nowrap}
+.es-tab tbody{break-inside:avoid;page-break-inside:avoid}
+.es-tab .es-cat td{background:#1565d8;color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.8px;font-size:11px}
+.es-tab .es-sub td{background:#eef4fc;font-weight:700}
+.es-tab tfoot td{background:#ffd21f;font-weight:800;font-size:13px;padding:8px 6px}
+.es-tab .es-inat td{color:#8a97ad}
+.es-tab small{font-size:10px}
+.es-err{color:#e2231a;font-weight:800}
+.es-warn{color:#b07800;font-weight:800}
+.es-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.es-resumo div{border:1px solid #c3d0e3;border-radius:10px;padding:10px;font-size:11px;color:#5b6b86}
+.es-resumo b{display:block;font-size:16px;color:#0a3584;margin-top:3px}

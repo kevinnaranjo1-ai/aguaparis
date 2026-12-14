@@ -724,6 +724,7 @@ function renderProdutos() {
     <div class="toolbar">
       <input class="input search" placeholder="Buscar produto" data-in="prodBusca" value="${esc(ui.prodBusca)}">
       <select class="input" data-ch="prodCat"><option>Todos</option>${CATS.map(c => `<option ${ui.prodCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <button class="btn" data-act="estoquePdf">${svg('printer')} Estoque (PDF)</button>
       <button class="btn" data-act="listaPrecos">${svg('printer')} Lista de preços (PDF)</button>
       <button class="btn accent" data-act="novoProduto">+ Novo produto</button>
     </div>
@@ -828,6 +829,34 @@ function listaPrecosTexto() {
   L.push('', `🚚 Fazemos entregas em ${c.cidade || 'toda a região'} e região!`);
   if (c.telefone) L.push(`📲 Pedidos: ${c.telefone}`);
   return L.join('\n');
+}
+function estoqueHTML() {
+  const c = db.config, agora = new Date();
+  const grupos = CATS.map(cat => [cat, db.produtos.filter(p => p.categoria === cat).sort((a, z) => a.nome.localeCompare(z.nome))]).filter(([, l]) => l.length);
+  const vc = p => Math.max(0, p.estoque) * p.custo, vv = p => Math.max(0, p.estoque) * p.preco;
+  const todos = grupos.flatMap(([, l]) => l);
+  const sit = p => p.estoque <= 0 ? '<span class="es-err">Zerado</span>' : p.estoque <= p.minimo ? '<span class="es-warn">Repor</span>' : 'OK';
+  return `<div class="lista-precos rel-estoque">
+    <div class="lp-head">
+      <img src="img/logo.jpg" alt="">
+      <div class="lp-titulo"><span class="lp-badge">RELATÓRIO DE ESTOQUE</span><h1>${esc(c.loja)}</h1>
+        <div class="lp-sub">${todos.length} produto(s) · ${sum(todos, p => Math.max(0, p.estoque))} unidade(s) em estoque</div></div>
+      <div class="lp-data">Emitido em<br><b>${fmtD(agora)}</b><br>${fmtH(agora)}</div>
+    </div>
+    <table class="es-tab"><thead><tr><th>Produto</th><th class="num">Estoque</th><th class="num">Mín.</th><th>Situação</th><th class="num">Custo un.</th><th class="num">Valor total (custo)</th><th class="num">Preço un.</th><th class="num">Valor total (venda)</th></tr></thead>
+    ${grupos.map(([cat, l]) => `<tbody><tr class="es-cat"><td colspan="8">${esc(cat)}</td></tr>
+      ${l.map(p => `<tr${p.ativo ? '' : ' class="es-inat"'}><td>${esc(p.nome)}${p.ativo ? '' : ' <small>(inativo)</small>'}</td><td class="num"><b>${p.estoque}</b></td><td class="num">${p.minimo}</td><td>${sit(p)}</td>
+        <td class="num">${money(p.custo)}</td><td class="num"><b>${money(vc(p))}</b></td><td class="num">${money(p.preco)}</td><td class="num">${money(vv(p))}</td></tr>`).join('')}
+      <tr class="es-sub"><td>Subtotal ${esc(cat)}</td><td class="num">${sum(l, p => Math.max(0, p.estoque))}</td><td colspan="3"></td><td class="num">${money(sum(l, vc))}</td><td></td><td class="num">${money(sum(l, vv))}</td></tr></tbody>`).join('')}
+    <tfoot><tr><td>TOTAL GERAL</td><td class="num">${sum(todos, p => Math.max(0, p.estoque))}</td><td colspan="3"></td><td class="num">${money(sum(todos, vc))}</td><td></td><td class="num">${money(sum(todos, vv))}</td></tr></tfoot>
+    </table>
+    <div class="es-resumo">
+      <div>Investido em estoque (custo)<b>${money(sum(todos, vc))}</b></div>
+      <div>Se vender tudo (venda)<b>${money(sum(todos, vv))}</b></div>
+      <div>Lucro previsto<b>${money(sum(todos, vv) - sum(todos, vc))}</b></div>
+      <div>Produtos para repor<b>${todos.filter(p => p.ativo && p.estoque <= p.minimo).length}</b></div>
+    </div>
+  </div>`;
 }
 function abrirListaPrecos() {
   const cats = CATS.filter(c => db.produtos.some(p => p.ativo && p.categoria === c));
@@ -1188,6 +1217,7 @@ const ACTIONS = {
   // Produtos
   novoProduto: () => formProduto(null),
   listaPrecos: abrirListaPrecos,
+  estoquePdf: () => imprimir(estoqueHTML(), 'a4', `Estoque - ${db.config.loja} - ${fmtD(new Date()).replace(/\//g, '-')}`),
   lpPdf: () => imprimir(listaPrecosHTML(), 'a4', `Tabela de preços - ${db.config.loja} - ${fmtD(new Date()).replace(/\//g, '-')}`),
   editProduto: d => formProduto(prod(d.id)),
   entrada: d => formEntrada(prod(d.id)),
