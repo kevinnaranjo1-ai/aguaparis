@@ -704,12 +704,12 @@ function prodBodyHTML() {
       <td>${esc(p.categoria)}</td>
       <td class="num">${money(p.custo)}</td><td class="num"><b>${money(p.preco)}</b></td>
       <td class="num">${margem.toFixed(0)}%</td>
-      <td class="num"><span class="tag ${st}">${p.estoque}</span></td><td class="num">${p.minimo}</td>
+      <td class="num"><span class="tag ${st}">${p.estoque}</span></td><td class="num"><b>${money(Math.max(0, p.estoque) * p.custo)}</b></td><td class="num">${p.minimo}</td>
       <td class="act"><button class="btn sm primary" data-act="entrada" data-id="${p.id}">+ Entrada</button>
         <button class="btn sm" data-act="ajuste" data-id="${p.id}">Ajustar</button>
         <button class="btn sm" data-act="editProduto" data-id="${p.id}">Editar</button>
         <button class="btn sm danger" data-act="excluirProduto" data-id="${p.id}">Excluir</button></td></tr>`;
-  }).join('') || '<tr><td colspan="8" class="empty">Nenhum produto encontrado.</td></tr>';
+  }).join('') || '<tr><td colspan="9" class="empty">Nenhum produto encontrado.</td></tr>';
 }
 function renderProdutos() {
   const at = db.produtos.filter(p => p.ativo);
@@ -728,7 +728,7 @@ function renderProdutos() {
       <button class="btn accent" data-act="novoProduto">+ Novo produto</button>
     </div>
     <div class="card" style="margin-bottom:16px"><div class="table-wrap"><table>
-      <thead><tr><th>Produto</th><th>Categoria</th><th class="num">Custo</th><th class="num">Preço</th><th class="num">Margem</th><th class="num">Estoque</th><th class="num">Mín.</th><th></th></tr></thead>
+      <thead><tr><th>Produto</th><th>Categoria</th><th class="num">Custo</th><th class="num">Preço</th><th class="num">Margem</th><th class="num">Estoque</th><th class="num" title="Custo × estoque">Valor total</th><th class="num">Mín.</th><th></th></tr></thead>
       <tbody id="prodBody">${prodBodyHTML()}</tbody></table></div></div>
     <div class="card"><div class="card-head"><h3>Últimas movimentações de estoque</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="num">Qtd.</th><th class="num">Saldo</th><th>Obs.</th></tr></thead>
